@@ -1,0 +1,1906 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SOC Analyst Training & Triage Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & RESET (Crisp Slate-950/900 Dark Cybersecurity Theme)
+       ========================================================================== */
+    :root {
+      --bg-base: #020617;        /* slate-950 */
+      --bg-surface: #0f172a;     /* slate-900 */
+      --bg-elevated: #1e293b;    /* slate-800 */
+      --bg-hover: #273549;
+      --border-subtle: #1e293b;
+      --border-strong: #334155;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-cyan: #06b6d4;
+      --accent-cyan-dim: rgba(6, 182, 212, 0.14);
+      --accent-emerald: #10b981;
+      --accent-emerald-dim: rgba(16, 185, 129, 0.14);
+      --accent-amber: #f59e0b;
+      --accent-amber-dim: rgba(245, 158, 11, 0.14);
+      --accent-rose: #f43f5e;
+      --accent-rose-dim: rgba(244, 63, 94, 0.14);
+      --accent-purple: #a855f7;
+      --accent-purple-dim: rgba(168, 85, 247, 0.14);
+      --accent-blue: #3b82f6;
+      --accent-blue-dim: rgba(59, 130, 246, 0.14);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-card: 0 4px 20px -2px rgba(0, 0, 0, 0.45);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image: 
+        radial-gradient(circle at 15% 0%, rgba(6, 182, 212, 0.08), transparent 35%),
+        radial-gradient(circle at 85% 10%, rgba(16, 185, 129, 0.06), transparent 35%);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    /* ==========================================================================
+       LAYOUT & CONTAINER
+       ========================================================================== */
+    .app-shell {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 1.25rem;
+    }
+
+    @media (min-width: 768px) {
+      .app-shell {
+        padding: 1.75rem 2rem;
+      }
+    }
+
+    /* ==========================================================================
+       TOP HEADER & ACTION BAR
+       ========================================================================== */
+    .top-header {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 1.5rem;
+    }
+
+    @media (min-width: 1024px) {
+      .top-header {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.9rem;
+    }
+
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(16, 185, 129, 0.2));
+      border: 1px solid rgba(6, 182, 212, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-cyan);
+      flex-shrink: 0;
+      box-shadow: 0 0 20px rgba(6, 182, 212, 0.15);
+    }
+
+    .brand-title {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    @media (min-width: 768px) {
+      .brand-title {
+        font-size: 1.75rem;
+      }
+    }
+
+    .live-badge {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      background: var(--accent-emerald-dim);
+      color: var(--accent-emerald);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    .brand-subtitle {
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      margin-top: 0.2rem;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.6rem 0.95rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.18s ease;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+    }
+
+    .btn:hover {
+      background: var(--bg-elevated);
+      border-color: var(--accent-cyan);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0891b2, #0284c7);
+      border-color: rgba(6, 182, 212, 0.6);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.1);
+    }
+
+    .btn-amber {
+      background: var(--accent-amber-dim);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: var(--accent-amber);
+    }
+
+    .btn-amber.active {
+      background: var(--accent-amber);
+      color: #020617;
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       KPI SUMMARY BAR
+       ========================================================================== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(1, 1fr);
+      gap: 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+
+    @media (min-width: 640px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .kpi-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.2s ease;
+    }
+
+    .kpi-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-family: var(--font-mono);
+    }
+
+    .kpi-value {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-top: 0.2rem;
+      line-height: 1.1;
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    .kpi-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       INTERACTIVE SOC TRIAGE WORKFLOW / INCIDENT DRILL SIMULATOR
+       ========================================================================== */
+    .drill-panel {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.96), rgba(15, 23, 42, 0.85));
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      margin-bottom: 1.75rem;
+      box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.5);
+    }
+
+    .drill-panel.collapsed .drill-body {
+      display: none;
+    }
+
+    .drill-header {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    @media (min-width: 900px) {
+      .drill-header {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .drill-title-group {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .drill-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .scenario-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .scenario-tab {
+      padding: 0.5rem 0.85rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--bg-base);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .scenario-tab:hover {
+      color: var(--text-primary);
+      border-color: var(--accent-cyan);
+    }
+
+    .scenario-tab.active {
+      background: var(--accent-cyan-dim);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    .drill-body {
+      margin-top: 1.15rem;
+      padding-top: 1.15rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .scenario-brief {
+      background: rgba(2, 6, 23, 0.65);
+      border-left: 3px solid var(--accent-amber);
+      padding: 0.85rem 1rem;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin-bottom: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    @media (min-width: 768px) {
+      .scenario-brief {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .mitre-pill {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: var(--radius-sm);
+      background: var(--accent-rose-dim);
+      color: var(--accent-rose);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      white-space: nowrap;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(1, 1fr);
+      gap: 0.85rem;
+    }
+
+    @media (min-width: 768px) {
+      .steps-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1200px) {
+      .steps-grid {
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      }
+    }
+
+    .step-card {
+      background: var(--bg-base);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.65rem;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .step-card:hover {
+      border-color: var(--accent-cyan);
+      transform: translateY(-2px);
+    }
+
+    .step-num {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      text-transform: uppercase;
+    }
+
+    .step-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-top: 0.15rem;
+    }
+
+    .step-guidance {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .step-tools-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.35rem;
+    }
+
+    .step-tool-chip {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 0.25rem 0.55rem;
+      border-radius: 4px;
+      background: var(--bg-elevated);
+      color: var(--accent-emerald);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      transition: all 0.15s ease;
+    }
+
+    .step-tool-chip:hover {
+      background: var(--accent-emerald);
+      color: #020617;
+    }
+
+    /* ==========================================================================
+       MAIN WORKSPACE GRID (TOOLS AREA + STUDY SIDEBAR)
+       ========================================================================== */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (min-width: 1200px) {
+      .workspace-grid {
+        grid-template-columns: 1fr 340px;
+      }
+    }
+
+    /* ==========================================================================
+       SEARCH & FILTER CONTROLS
+       ========================================================================== */
+    .controls-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .search-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-bottom: 0.9rem;
+    }
+
+    @media (min-width: 768px) {
+      .search-row {
+        flex-direction: row;
+        align-items: center;
+      }
+    }
+
+    .search-input-wrap {
+      position: relative;
+      flex: 1;
+    }
+
+    .search-input-wrap svg {
+      position: absolute;
+      left: 0.85rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--bg-base);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.9rem 0.65rem 2.5rem;
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      font-family: var(--font-sans);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent-cyan);
+    }
+
+    .filter-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .toggle-pill {
+      padding: 0.5rem 0.8rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: var(--bg-base);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .toggle-pill.active {
+      background: var(--accent-emerald-dim);
+      border-color: var(--accent-emerald);
+      color: var(--accent-emerald);
+    }
+
+    .category-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .cat-pill {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .cat-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .cat-pill.active {
+      background: var(--accent-cyan);
+      border-color: var(--accent-cyan);
+      color: #020617;
+      font-weight: 700;
+    }
+
+    .cat-count {
+      font-size: 0.68rem;
+      opacity: 0.85;
+    }
+
+    /* ==========================================================================
+       TOOL CARDS GRID
+       ========================================================================== */
+    .results-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.85rem;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(1, 1fr);
+      gap: 0.95rem;
+    }
+
+    @media (min-width: 640px) {
+      .tools-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1400px) {
+      .tools-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .tool-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.85rem;
+      box-shadow: var(--shadow-card);
+      transition: all 0.18s ease;
+      position: relative;
+    }
+
+    .tool-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+
+    .tool-card.drill-highlight {
+      border: 1.5px solid var(--accent-amber);
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.25), 0 8px 24px rgba(245, 158, 11, 0.12);
+    }
+
+    .tool-card.practiced {
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .drill-step-tag {
+      position: absolute;
+      top: -9px;
+      right: 12px;
+      background: var(--accent-amber);
+      color: #020617;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 0.12rem 0.5rem;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    .tool-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .cat-badge {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    /* Category Badge Color Coding */
+    .cat-Threat-Intel { background: var(--accent-cyan-dim); color: var(--accent-cyan); border: 1px solid rgba(6,182,212,0.3); }
+    .cat-Malware { background: var(--accent-rose-dim); color: var(--accent-rose); border: 1px solid rgba(244,63,94,0.3); }
+    .cat-IP-Reputation { background: var(--accent-blue-dim); color: var(--accent-blue); border: 1px solid rgba(59,130,246,0.3); }
+    .cat-Website-Analysis { background: var(--accent-purple-dim); color: var(--accent-purple); border: 1px solid rgba(168,85,247,0.3); }
+    .cat-Online-Sandbox { background: var(--accent-amber-dim); color: var(--accent-amber); border: 1px solid rgba(245,158,11,0.3); }
+    .cat-Resources { background: rgba(148,163,184,0.14); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.3); }
+    .cat-Phishing { background: rgba(249,115,22,0.15); color: #fb923c; border: 1px solid rgba(249,115,22,0.35); }
+    .cat-Cyber-Tools { background: var(--accent-emerald-dim); color: var(--accent-emerald); border: 1px solid rgba(16,185,129,0.3); }
+    .cat-Cyber-News { background: rgba(236,72,153,0.15); color: #f472b6; border: 1px solid rgba(236,72,153,0.3); }
+    .cat-General-OS { background: rgba(99,102,241,0.15); color: #818cf8; border: 1px solid rgba(99,102,241,0.3); }
+
+    .dup-tag {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      background: var(--bg-base);
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .tool-name {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-top: 0.55rem;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .tool-domain {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .analyst-tip {
+      background: rgba(2, 6, 23, 0.55);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.6rem 0.75rem;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .analyst-tip strong {
+      color: var(--accent-cyan);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 0.15rem;
+    }
+
+    .tool-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding-top: 0.6rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .practice-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .practice-label input[type="checkbox"] {
+      accent-color: var(--accent-emerald);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .practice-label.checked {
+      color: var(--accent-emerald);
+    }
+
+    .launch-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.4rem 0.7rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      transition: all 0.15s ease;
+    }
+
+    .launch-btn:hover {
+      background: var(--accent-cyan);
+      color: #020617;
+      border-color: var(--accent-cyan);
+    }
+
+    /* ==========================================================================
+       SIDEBAR: BLUE TEAM LEARNING & YOUTUBE STUDY TRACKER
+       ========================================================================== */
+    .sidebar-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.15rem;
+      box-shadow: var(--shadow-card);
+      position: sticky;
+      top: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .sidebar-section-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .progress-bar-wrap {
+      background: var(--bg-base);
+      border-radius: 999px;
+      height: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      margin-top: 0.35rem;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-emerald));
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .study-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .study-item {
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.6rem 0.75rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      transition: border-color 0.15s ease;
+    }
+
+    .study-item:hover {
+      border-color: var(--border-strong);
+    }
+
+    .study-item input[type="checkbox"] {
+      accent-color: var(--accent-cyan);
+      margin-top: 0.2rem;
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .study-info {
+      flex: 1;
+    }
+
+    .study-name {
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .study-desc {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      margin-top: 0.15rem;
+    }
+
+    .notes-textarea {
+      width: 100%;
+      min-height: 95px;
+      background: var(--bg-base);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      resize: vertical;
+      outline: none;
+    }
+
+    .notes-textarea:focus {
+      border-color: var(--accent-cyan);
+    }
+
+    .sidebar-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+
+    /* ==========================================================================
+       TOAST NOTIFICATION (Replaces alert())
+       ========================================================================== */
+    .toast-container {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .toast {
+      background: var(--bg-elevated);
+      border: 1px solid var(--accent-cyan);
+      color: var(--text-primary);
+      padding: 0.7rem 1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.83rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      animation: slideIn 0.2s ease;
+    }
+
+    @keyframes slideIn {
+      from { transform: translateY(15px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 3rem 1rem;
+      background: var(--bg-surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ======================================================================
+         1. HEADER & ACTION BAR
+         ====================================================================== -->
+    <header class="top-header">
+      <div class="brand-block">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">
+            SOC Analyst Training &amp; Triage Command Center
+            <span class="live-badge"><span class="live-dot"></span> Tier-1 Ready</span>
+          </h1>
+          <p class="brand-subtitle">Curated OSINT, Malware Analysis, Phishing Triage &amp; Blue Team Playbooks</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="toggleDrillBtn" class="btn btn-amber active" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          Incident Drill Mode: ON
+        </button>
+        <button id="exportJsonBtn" class="btn" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Export Filtered JSON
+        </button>
+      </div>
+    </header>
+
+    <!-- ======================================================================
+         KPI SUMMARY BAR
+         ====================================================================== -->
+    <section class="kpi-grid" aria-label="Dashboard Metrics">
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Curated SOC Tools</div>
+          <div class="kpi-value" id="kpiTotalTools">0</div>
+          <div class="kpi-sub" id="kpiRawTools">Deduplicated from 0 raw bookmarks</div>
+        </div>
+        <div class="kpi-icon" style="background: var(--accent-cyan-dim); color: var(--accent-cyan);">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Triage Categories</div>
+          <div class="kpi-value">10</div>
+          <div class="kpi-sub">8 core folders + News &amp; OS Recon</div>
+        </div>
+        <div class="kpi-icon" style="background: var(--accent-purple-dim); color: var(--accent-purple);">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Training Modules</div>
+          <div class="kpi-value">6</div>
+          <div class="kpi-sub">3 Live Drills + 3 Core Frameworks</div>
+        </div>
+        <div class="kpi-icon" style="background: var(--accent-amber-dim); color: var(--accent-amber);">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-label">Hands-On Mastery</div>
+          <div class="kpi-value" id="kpiPracticedCount">0%</div>
+          <div class="kpi-sub" id="kpiPracticedSub">0 tools practiced &amp; verified</div>
+        </div>
+        <div class="kpi-icon" style="background: var(--accent-emerald-dim); color: var(--accent-emerald);">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         2. INTERACTIVE SOC TRIAGE WORKFLOW / INCIDENT DRILL SIMULATOR
+         ====================================================================== -->
+    <section id="drillPanel" class="drill-panel" aria-label="Interactive SOC Incident Drill Simulator">
+      <div class="drill-header">
+        <div class="drill-title-group">
+          <span style="color: var(--accent-amber); display:flex;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </span>
+          <div>
+            <h2 class="drill-title">Tier-1 SOC Incident Triage Drill Simulator</h2>
+            <p style="font-size: 0.78rem; color: var(--text-secondary);">Select an active alert scenario to highlight the exact investigation tools &amp; step-by-step analyst playbook below.</p>
+          </div>
+        </div>
+
+        <div class="scenario-tabs" role="tablist">
+          <button class="scenario-tab active" data-scenario="phishing" type="button">
+            <span>01.</span> Suspicious Phishing Email
+          </button>
+          <button class="scenario-tab" data-scenario="beaconing" type="button">
+            <span>02.</span> Outbound C2 Beaconing
+          </button>
+          <button class="scenario-tab" data-scenario="webserver" type="button">
+            <span>03.</span> Compromised Web Server
+          </button>
+        </div>
+      </div>
+
+      <div class="drill-body" id="drillBody">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         3. MAIN WORKSPACE: SEARCH/FILTERS + TOOL CARDS + STUDY TRACKER SIDEBAR
+         ====================================================================== -->
+    <div class="workspace-grid">
+      <main>
+        <!-- Search & Category Filter Controls -->
+        <div class="controls-box">
+          <div class="search-row">
+            <div class="search-input-wrap">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input
+                type="search"
+                id="searchInput"
+                class="search-input"
+                placeholder="Search 100+ SOC tools by name, domain, MITRE tactic, or triage use-case (e.g., 'SPF', 'sandbox', 'hash', 'CVE')..."
+                aria-label="Search SOC tools"
+              />
+            </div>
+
+            <div class="filter-toggles">
+              <button id="filterDrillOnlyBtn" class="toggle-pill" type="button" title="Show only tools highlighted in the current Incident Drill">
+                Drill Tools Only
+              </button>
+              <button id="filterPracticedBtn" class="toggle-pill" type="button" title="Show tools you have marked as practiced">
+                Practiced Only
+              </button>
+            </div>
+          </div>
+
+          <div class="category-pills" id="categoryPills" role="group" aria-label="Filter by SOC Category">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+
+        <div class="results-meta">
+          <span id="resultsCountText">Showing all curated tools</span>
+          <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">
+            Tip: Highlighted amber cards match active drill step
+          </span>
+        </div>
+
+        <!-- Tool Cards Grid -->
+        <div class="tools-grid" id="toolsGrid">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </main>
+
+      <!-- ====================================================================
+           4. BLUE TEAM LEARNING & YOUTUBE STUDY TRACKER SIDEBAR
+           ==================================================================== -->
+      <aside class="sidebar-panel" aria-label="Study & Research Credits">
+        <div>
+          <div class="sidebar-section-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-cyan)" stroke-width="2.2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            SOC Training Progress
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:0.78rem; color:var(--text-secondary);">
+            <span>Tools &amp; Study Milestones</span>
+            <span id="overallProgressPct" style="font-family:var(--font-mono); color:var(--accent-emerald); font-weight:700;">0%</span>
+          </div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar-fill" id="overallProgressBar"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="sidebar-section-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-rose)" stroke-width="2.2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            YouTube Blue Team Channels
+          </div>
+          <p style="font-size:0.75rem; color:var(--text-muted); margin-bottom:0.55rem;">
+            Research &amp; hands-on lab walkthrough channels integrated into this study workflow:
+          </p>
+          <div class="study-list" id="youtubeStudyList">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <div>
+          <div class="sidebar-section-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-amber)" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            Core SOC Frameworks
+          </div>
+          <div class="study-list" id="frameworkStudyList">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <div>
+          <div class="sidebar-section-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-emerald)" stroke-width="2.2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            Analyst Triage Scratchpad
+          </div>
+          <textarea
+            id="analystNotes"
+            class="notes-textarea"
+            placeholder="Log IOCs, header findings, MITRE T-codes, or YouTube lab takeaways here (auto-saved locally)..."
+          ></textarea>
+          <div class="sidebar-actions">
+            <button id="copyNotesBtn" class="btn" type="button" style="font-size:0.76rem; padding:0.45rem;">
+              Copy Notes
+            </button>
+            <button id="clearNotesBtn" class="btn" type="button" style="font-size:0.76rem; padding:0.45rem;">
+              Clear Notes
+            </button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script>
+    /* ==========================================================================
+       COMPLETE PARSED BOOKMARKS DATASET (All folders & links from SOC TOOLS-Bookmarks.html)
+       Deduplicated cleanly while preserving category context & raw count metrics.
+       ========================================================================== */
+    const RAW_BOOKMARK_COUNT = 109;
+
+    const SOC_TOOLS = [
+      // --- 1. THREAT INTEL ---
+      { id: "vt-home", name: "VirusTotal - File & URL Upload", url: "https://www.virustotal.com/gui/home/upload", category: "Threat Intel", tip: "Upload suspicious file hashes or URLs to inspect multi-AV detections, passive DNS, and sandbox behavior." },
+      { id: "scamadviser", name: "ScamAdviser Website Risk Check", url: "https://www.scamadviser.com/", category: "Threat Intel", tip: "Quickly evaluate domain age, registrar trust scores, and consumer fraud reports during phishing triage." },
+      { id: "cyber-cisco", name: "Cisco NetAcad - Intro to Cybersecurity", url: "https://www.netacad.com/courses/introduction-to-cybersecurity?courseLang=en-US", category: "Threat Intel", tip: "Foundational threat landscape concepts and baseline defensive security principles for Tier-1 onboarding." },
+      { id: "ibm-xforce", name: "IBM X-Force Exchange", url: "https://exchange.xforce.ibmcloud.com/", category: "Threat Intel", tip: "Pivot on IPs, hashes, and CVEs to correlate threat actor campaigns and risk scores." },
+      { id: "threatminer", name: "ThreatMiner Data Mining Portal", url: "https://www.threatminer.org/", category: "Threat Intel", tip: "Pivot from domains and SSL certificates to related malware samples and passive DNS records.", duplicateCount: 2 },
+      { id: "pulsedive", name: "Pulsedive Threat Intelligence", url: "https://pulsedive.com/", category: "Threat Intel", tip: "Enrich IOCs with community risk scoring, open ports, and linked threat feeds." },
+      { id: "alienvault-otx", name: "LevelBlue Open Threat Exchange (OTX)", url: "https://otx.alienvault.com/", category: "Threat Intel", tip: "Search community threat pulses to see if an observed IOC belongs to an active malware family." },
+      { id: "threatview", name: "Threatview.io Cyber Threat Intel", url: "https://threatview.io/", category: "Threat Intel", tip: "Cross-check daily curated C2 IP feeds, malicious domains, and SHA256 IOC lists." },
+      { id: "hijacklibs", name: "HijackLibs (DLL Hijacking DB)", url: "https://hijacklibs.net/", category: "Threat Intel", tip: "Verify whether an unsigned DLL loaded by a trusted Windows binary is a known DLL search-order hijack." },
+
+      // --- 2. MALWARE ---
+      { id: "anyrun-main", name: "ANY.RUN Interactive Malware Sandbox", url: "https://any.run/", category: "Malware", tip: "Detonate suspicious attachments or URLs interactively and watch process trees, registry edits, and C2 calls live.", duplicateCount: 2 },
+      { id: "joesandbox-cloud", name: "Joe Sandbox Cloud Basic", url: "https://www.joesandbox.com/#windows", category: "Malware", tip: "Generate deep behavioral malware reports with MITRE ATT&CK matrix mapping for Windows binaries." },
+      { id: "hybrid-analysis", name: "Hybrid Analysis (Falcon Sandbox)", url: "https://www.hybrid-analysis.com/", category: "Malware", tip: "Search existing public sandbox detonations by SHA256 before uploading sensitive internal files." },
+      { id: "malware-traffic", name: "Malware-Traffic-Analysis.net", url: "https://www.malware-traffic-analysis.net/", category: "Malware", tip: "Practice PCAP and alert triage using real-world malware infection traffic captures and writeups." },
+      { id: "joesecurity", name: "Joe Security Deep Malware Analysis", url: "https://www.joesecurity.org/", category: "Malware", tip: "Review advanced static/dynamic signatures and unpackers for evasive loaders and ransomware." },
+      { id: "phishtool", name: "PhishTool Email Triage Dashboard", url: "https://app.phishtool.com/", category: "Malware", tip: "Parse raw .eml files to extract headers, attachments, and embedded URLs in a clean analyst view." },
+      { id: "exploit-db", name: "Exploit Database (Exploit-DB)", url: "https://www.exploit-db.com/", category: "Malware", tip: "Check if an observed CVE has a public PoC exploit actively weaponized in the wild." },
+      { id: "jotti", name: "Jotti's Malware Scan", url: "https://virusscan.jotti.org/", category: "Malware", tip: "Secondary multi-engine Linux-based file scanner for quick hash/file cross-verification." },
+
+      // --- 3. IP REPUTATION ---
+      { id: "talos-intel", name: "Cisco Talos Intelligence Group", url: "https://talosintelligence.com/", category: "IP Reputation", tip: "Check IP/domain email reputation, Talos web categorization, and sender volume spikes." },
+      { id: "greynoise", name: "GreyNoise Intelligence", url: "https://www.greynoise.io/", category: "IP Reputation", tip: "Distinguish benign internet-wide scanners (Shodan/Censys) from targeted attacks hitting your perimeter." },
+      { id: "brightcloud", name: "Webroot BrightCloud URL/IP Lookup", url: "https://www.brightcloud.com/tools/url-ip-lookup.php", category: "IP Reputation", tip: "Verify web proxy category classifications and historical IP reputation scores." },
+      { id: "domaintools-whois", name: "DomainTools Whois & IP Search", url: "https://whois.domaintools.com/", category: "IP Reputation", tip: "Inspect domain creation date—domains registered within the last 30 days are high-risk phishing indicators." },
+      { id: "otx-po1s0n1vy", name: "OTX Indicator Case: po1s0n1vy.com", url: "https://otx.alienvault.com/indicator/hostname/www.po1s0n1vy.com", category: "IP Reputation", tip: "Reference example of investigating typosquatted C2 hostnames and passive DNS records in OTX." },
+      { id: "ipvoid", name: "IPVoid Network & Blacklist Tools", url: "https://www.ipvoid.com/", category: "IP Reputation", tip: "Run an IP across dozens of DNSBL blocklists and inspect ASN/ISP ownership." },
+
+      // --- 4. WEBSITE ANALYSIS ---
+      { id: "urlscan", name: "urlscan.io Website Scanner", url: "https://urlscan.io/", category: "Website Analysis", tip: "Safely render suspicious URLs in a headless browser to inspect DOM, screenshots, redirects, and contacted IPs." },
+      { id: "wannabrowser", name: "Wannabrowser HTTP Inspector", url: "https://www.wannabrowser.net/", category: "Website Analysis", tip: "Inspect raw HTTP response headers, redirect chains, and user-agent cloaking without exposing your endpoint." },
+      { id: "browserling", name: "Browserling Virtual Browser", url: "https://www.browserling.com/", category: "Website Analysis", tip: "Open suspicious links inside an isolated cloud browser session to safely observe credential harvesting pages." },
+      { id: "kasm", name: "Kasm Workspaces Container Isolation", url: "https://kasmweb.com/", category: "Website Analysis", tip: "Spin up disposable containerized browser/Linux environments for zero-trust OSINT and phishing analysis." },
+      { id: "url2png", name: "URL2PNG Screenshot Service", url: "https://www.url2png.com/", category: "Website Analysis", tip: "Capture visual snapshots of suspect landing pages for incident report documentation." },
+      { id: "threatbook", name: "ThreatBook CTI Portal", url: "https://threatbook.io/", category: "Website Analysis", tip: "Investigate global domain/IP telemetry and Asian-Pacific threat infrastructure." },
+      { id: "shodan", name: "Shodan Internet Device Search", url: "https://www.shodan.io/", category: "Website Analysis", tip: "Inspect exposed services, banners, and SSL certs on external C2 servers or verify your org's attack surface." },
+      { id: "iplocation", name: "IPLocation.net Geolocation", url: "https://www.iplocation.net/", category: "Website Analysis", tip: "Cross-reference multiple GeoIP databases to spot impossible travel or anomalous VPN logins." },
+
+      // --- 5. ONLINE SANDBOX ---
+      { id: "ms-anyrun-connector", name: "Microsoft Sentinel ANY.RUN Connector", url: "https://learn.microsoft.com/en-us/connectors/anyrunthreatintellig/", category: "Online Sandbox", tip: "Learn how SOAR/SIEM pipelines automate sandbox threat intelligence ingestion into Microsoft Sentinel." },
+      { id: "cape-sandbox", name: "CAPE Sandbox v2 Documentation", url: "https://capev2.readthedocs.io/en/latest/", category: "Online Sandbox", tip: "Reference guide for Malware Configuration And Payload Extraction (unpacking C2 configs in self-hosted labs)." },
+
+      // --- 6. RESOURCES ---
+      { id: "thedfirreport", name: "The DFIR Report - Real Intrusions", url: "https://thedfirreport.com/", category: "Resources", tip: "Study end-to-end intrusion timelines from initial phishing access to Cobalt Strike and domain takeover." },
+      { id: "vt-search", name: "VirusTotal Search & Hunting", url: "https://www.virustotal.com/gui/home/search", category: "Resources", tip: "Query specific file hashes, IP addresses, or domains directly without uploading any file." },
+      { id: "mitre-attack", name: "MITRE ATT&CK® Knowledge Base", url: "https://attack.mitre.org/", category: "Resources", tip: "Map observed attacker behaviors to Tactics & Techniques (e.g., T1566 Phishing, T1059 Command Execution)." },
+      { id: "dnschecker", name: "DNS Checker Global Propagation", url: "https://dnschecker.org/", category: "Resources", tip: "Check A, MX, TXT, and CNAME records across global resolvers to detect fast-flux DNS." },
+      { id: "attack-nav-car", name: "ATT&CK Navigator (CAR Analytic Coverage)", url: "https://mitre-attack.github.io/attack-navigator/#layerURL=https://raw.githubusercontent.com/mitre-attack/car/master/docs/coverage/car_analytic_coverage_04_05_2022.json", category: "Resources", tip: "Visualize detection engineering coverage against MITRE Cyber Analytics Repository (CAR) rules." },
+      { id: "attack-nav-main", name: "MITRE ATT&CK® Navigator", url: "https://mitre-attack.github.io/attack-navigator/", category: "Resources", tip: "Build custom heatmaps of threat actor TTPs to prioritize SIEM detection rules." },
+      { id: "nmap-windows", name: "Nmap Windows Execution Guide", url: "https://nmap.org/book/inst-windows.html#inst-win-exec", category: "Resources", tip: "Reference Nmap CLI usage on Windows hosts when validating internal port exposure." },
+      { id: "subnet-calc", name: "IPv4 / IPv6 Subnet Calculator", url: "https://subnettingpractice.com/ipv6_subnetting.html", category: "Resources", tip: "Quickly verify CIDR ranges and IPv6 blocks during firewall log and VPC flow analysis." },
+      { id: "hibp", name: "Have I Been Pwned (HIBP)", url: "https://haveibeenpwned.com/", category: "Resources", tip: "Check if targeted employee emails appeared in third-party credential dumps during account takeover triage." },
+      { id: "ubuntu-cves", name: "Ubuntu Security CVE Tracker", url: "https://ubuntu.com/security/cves", category: "Resources", tip: "Verify patch status and package versions for Linux server vulnerability alerts." },
+      { id: "cyber-kill-chain", name: "Lockheed Martin Cyber Kill Chain®", url: "https://www.lockheedmartin.com/en-us/capabilities/cyber/cyber-kill-chain.html", category: "Resources", tip: "Identify which intrusion stage (Delivery, Exploitation, Installation, C2) an alert represents to contain early." },
+      { id: "remnux-vm", name: "REMnux Virtual Appliance Setup", url: "https://docs.remnux.org/install-distro/get-virtual-appliance", category: "Resources", tip: "Deploy the dedicated Linux malware reverse-engineering distro in your home SOC lab." },
+      { id: "ctftime", name: "CTFtime.org Security Competitions", url: "https://ctftime.org/", category: "Resources", tip: "Sharpen forensics, PCAP, and log analysis speed with weekend Capture The Flag challenges." },
+      { id: "marks-blog", name: "Mark Russinovich's Sysinternals Blog", url: "https://learn.microsoft.com/en-us/archive/blogs/markrussinovich/", category: "Resources", tip: "Deep-dive Windows internals knowledge for spotting process hollowing, rootkits, and Autoruns persistence." },
+      { id: "osint-framework", name: "OSINT Framework Directory", url: "https://www.osintframework.com/", category: "Resources", tip: "Interactive tree of open-source intelligence tools for username, domain, email, and metadata recon." },
+      { id: "csf-tools", name: "CSF Tools (NIST Framework)", url: "https://csf.tools/", category: "Resources", tip: "Browse NIST Cybersecurity Framework controls across Identify, Protect, Detect, Respond, and Recover." },
+      { id: "roadmap-sh", name: "roadmap.sh Cyber Security Path", url: "https://roadmap.sh/", category: "Resources", tip: "Track structured skill milestones from networking basics to SOC analyst and incident responder." },
+      { id: "lostsec", name: "LostSec Advanced Bug Hunting Toolkit", url: "https://lostsec.xyz/", category: "Resources", tip: "Understand offensive recon dorks and web parameter discovery to better defend public web apps." },
+      { id: "cve-org", name: "CVE.org Official Vulnerability Program", url: "https://www.cve.org/", category: "Resources", tip: "Look up authoritative CVE descriptions, affected product versions, and vendor advisories." },
+      { id: "dnsdumpster", name: "DNSDumpster Domain Recon", url: "https://dnsdumpster.com/", category: "Resources", tip: "Map subdomains, MX servers, and ASN topology of a suspect or client domain." },
+      { id: "remnux-org", name: "REMnux Linux Malware Toolkit", url: "https://remnux.org/", category: "Resources", tip: "Explore pre-installed static analysis tools (oledump, pdf-parser, strings, YARA) for document malware." },
+      { id: "crt-sh", name: "crt.sh Certificate Transparency Search", url: "https://crt.sh/", category: "Resources", tip: "Discover newly issued TLS certificates for lookalike domains (typosquatting) targeting your brand." },
+      { id: "shodan-nginx", name: "Shodan Query: Exposed Nginx Servers", url: "https://www.shodan.io/search?query=nginx", category: "Resources", tip: "Example Shodan dork syntax for auditing internet-facing web server headers and versions." },
+      { id: "kaspersky-map", name: "Kaspersky Real-Time Cyberthreat Map", url: "https://cybermap.kaspersky.com/", category: "Resources", tip: "Live global telemetry visualization useful for SOC wallboards and threat awareness." },
+      { id: "abuse-ch-hunt", name: "abuse.ch Threat Hunting Portal", url: "https://hunting.abuse.ch/hunt/47ba62ce119f28a55f90243a4dd8d324/", category: "Resources", tip: "Hunt across MalwareBazaar, URLhaus, and ThreatFox IOCs in a unified interface." },
+      { id: "kali-vms", name: "Kali Linux Prebuilt Virtual Machines", url: "https://www.kali.org/get-kali/#kali-virtual-machines", category: "Resources", tip: "Download ready-to-run VMware/VirtualBox images for purple-team attack simulation in your lab." },
+      { id: "nvd-nist", name: "NIST National Vulnerability Database (NVD)", url: "https://nvd.nist.gov/", category: "Resources", tip: "Inspect CVSS v3.1/v4.0 severity vectors and CPE configurations to prioritize patching." },
+      { id: "bsides", name: "Security BSides Community Conferences", url: "https://bsides.org/w/page/12194156/FrontPage", category: "Resources", tip: "Connect with local infosec researchers and watch practical blue-team/red-team talks." },
+      { id: "openvas", name: "OpenVAS Vulnerability Scanner", url: "https://www.openvas.org/", category: "Resources", tip: "Run authenticated/unauthenticated network vulnerability scans to validate remediation." },
+      { id: "nist-rmf", name: "NIST Risk Management Framework (RMF)", url: "https://csrc.nist.gov/projects/risk-management/rmf-courses", category: "Resources", tip: "Understand governance, authorization, and continuous monitoring compliance requirements." },
+      { id: "crackstation", name: "CrackStation Hash Lookup", url: "https://crackstation.net/", category: "Resources", tip: "Identify weak unsalted MD5/SHA1 hashes found in compromised web configs or scripts." },
+      { id: "viewdns", name: "ViewDNS.info Domain & IP Suite", url: "https://viewdns.info/", category: "Resources", tip: "Perform Reverse IP Lookup to see what other malicious domains share a C2 server IP." },
+
+      // --- 7. PHISHING ---
+      { id: "google-header", name: "Google Admin Toolbox Messageheader", url: "https://toolbox.googleapps.com/apps/messageheader/analyzeheader", category: "Phishing", tip: "Paste raw SMTP headers to trace hop delays and verify SPF, DKIM, and DMARC pass/fail results." },
+      { id: "azure-mha", name: "Microsoft Azure Message Header Analyzer", url: "https://mha.azurewebsites.net/", category: "Phishing", tip: "Inspect Exchange Online / M365 SCL spam confidence scores and originating client IP headers." },
+      { id: "mailheader", name: "Mailheader.org SMTP Parser", url: "https://mailheader.org/", category: "Phishing", tip: "Quick third-party SMTP header breakdown when cross-checking spoofed Return-Path vs. From headers." },
+      { id: "ipinfo", name: "IPinfo.io ASN & Geolocation Lookup", url: "https://ipinfo.io/", category: "Phishing", tip: "Check if the sending SMTP server IP belongs to a bulletproof hosting provider or residential proxy." },
+      { id: "talos-rep", name: "Cisco Talos Reputation Center", url: "https://talosintelligence.com/reputation", category: "Phishing", tip: "Verify sender mail server IP/domain reputation before blocking or releasing quarantined emails." },
+      { id: "urlscan-about", name: "urlscan.io Methodology & API Docs", url: "https://urlscan.io/about/", category: "Phishing", tip: "Learn how to automate URL submission via API in SOAR phishing triage playbooks." },
+      { id: "url-extractor", name: "ConvertCSV Bulk URL Extractor", url: "https://www.convertcsv.com/url-extractor.htm", category: "Phishing", tip: "Extract all embedded hyperlinks from messy HTML phishing email bodies in seconds." },
+      { id: "mxtoolbox", name: "MxToolbox DNS & Blacklist Diagnostics", url: "https://mxtoolbox.com/", category: "Phishing", tip: "Check MX records, SMTP banner health, and RBL blacklists for any sender domain." },
+      { id: "phishtank", name: "PhishTank Community Phishing DB", url: "https://phishtank.com/?", category: "Phishing", tip: "Verify if a suspected credential-harvesting URL is already confirmed in community phishing feeds." },
+      { id: "spamhaus", name: "Spamhaus Blocklist & Domain Checker", url: "https://www.spamhaus.org/", category: "Phishing", tip: "Check SBL/XBL/DBL listings for malicious spam infrastructure and botnet C2 domains." },
+      { id: "dmarcian-syntax", name: "dmarcian SPF Syntax Reference", url: "https://dmarcian.com/spf-syntax-table/", category: "Phishing", tip: "Decode SPF mechanisms (+all, ~all, -all, include:) to spot overly permissive sender policies." },
+      { id: "dmarcian-survey", name: "dmarcian SPF Surveyor", url: "https://dmarcian.com/spf-survey/", category: "Phishing", tip: "Inspect nested DNS lookups in an organization's SPF record to troubleshoot spoofing gaps." },
+      { id: "dmarcian-dmarc", name: "dmarcian DMARC Domain Checker", url: "https://dmarcian.com/domain-checker/", category: "Phishing", tip: "Check if a domain enforces p=reject or p=quarantine against exact-domain email spoofing." },
+      { id: "ir-phishing-playbook", name: "Counteractive IR Phishing Playbook", url: "https://github.com/counteractive/incident-response-plan-template/blob/master/playbooks/playbook-phishing.md", category: "Phishing", tip: "Follow a structured incident response checklist: Identification, Containment, Eradication, and Lessons Learned." },
+      { id: "mta-mydoom", name: "MTA Lab: MyDoom Malspam PCAP Case", url: "https://www.malware-traffic-analysis.net/2018/12/19/index.html", category: "Phishing", tip: "Hands-on training exercise analyzing malicious spam attachments and SMTP traffic." },
+
+      // --- 8. CYBER TOOLS ---
+      { id: "metasploit", name: "Metasploit Penetration Testing Framework", url: "https://www.metasploit.com/", category: "Cyber Tools", tip: "Understand exploit module payloads and default signatures so you can recognize them in IDS/EDR logs." },
+      { id: "burpsuite", name: "PortSwigger Burp Suite", url: "https://portswigger.net/burp", category: "Cyber Tools", tip: "Analyze HTTP request tampering, SQLi, and XSS payloads captured in WAF/web server access logs." },
+      { id: "mitre-training", name: "MITRE ATT&CK® Official Training", url: "https://attack.mitre.org/resources/learn-more-about-attack/training/", category: "Cyber Tools", tip: "Free self-paced modules on mapping threat intelligence and SOC alerts to ATT&CK." },
+      { id: "palo-beacon", name: "Palo Alto Beacon: SOC Fundamentals", url: "https://beacon.paloaltonetworks.com/student/path/521672-the-fundamentals-of-soc-security-operations-center", category: "Cyber Tools", tip: "Structured learning path covering SIEM triage, SOAR automation, and Tier-1 escalation workflows." },
+      { id: "anyrun-ti", name: "ANY.RUN Threat Intelligence Lookup", url: "https://intelligence.any.run/", category: "Cyber Tools", tip: "Query live sandbox telemetry by mutex, registry key, command line, or YARA rule." },
+      { id: "ossocdocs", name: "Open Source SOC Documentation (GitHub)", url: "https://github.com/madirish/ossocdocs", category: "Cyber Tools", tip: "Templates for SOC SOPs, shift handoff checklists, and alert triage runbooks." },
+      { id: "threatfox", name: "ThreatFox IOC Sharing (abuse.ch)", url: "https://threatfox.abuse.ch/", category: "Cyber Tools", tip: "Download fresh C2 IP:port, URL, and hash IOCs tagged by malware family (e.g., Cobalt Strike, Lumma)." },
+      { id: "regexr", name: "RegExr Expression Builder & Tester", url: "https://regexr.com/", category: "Cyber Tools", tip: "Build and validate regular expressions for SIEM log parsing, Splunk queries, and DLP rules." },
+      { id: "sigmahq", name: "SigmaHQ Generic Detection Rules", url: "https://github.com/SigmaHQ/sigma", category: "Cyber Tools", tip: "Browse community-vetted YAML detection rules convertible to Splunk, Sentinel, Elastic, and QRadar." },
+      { id: "gtfobins", name: "GTFOBins Unix Binary Abuse List", url: "https://gtfobins.github.io/", category: "Cyber Tools", tip: "Check if a Linux binary (e.g., curl, python, find, tar) in your EDR alert is being abused for privilege escalation." },
+      { id: "cyscan", name: "CyScan.io Secure URL Analyzer", url: "https://cyscan.io/", category: "Cyber Tools", tip: "Inspect TLS certificate chains, HTTP security headers, and domain risk signals." },
+      { id: "vulnu-phishing", name: "VulnU: High-Risk Phishing Pages Analysis", url: "https://www.vulnu.com/p/the-phishing-pages-that-could-get-you-killed", category: "Cyber Tools", tip: "Threat research breakdown on advanced Adversary-in-the-Middle (AiTM) phishing kits." },
+      { id: "cyberchef", name: "GCHQ CyberChef Data Swiss Army Knife", url: "https://gchq.github.io/CyberChef/", category: "Cyber Tools", tip: "Deobfuscate Base64 PowerShell commands, XOR payloads, URL-encoded strings, and hex dumps offline." },
+
+      // --- 9. CYBER NEWS ---
+      { id: "security-affairs", name: "Security Affairs RSS Feed (Feedly)", url: "https://feedly.com/i/subscription/feed%2Fhttp%3A%2F%2Fsecurityaffairs.co%2Fwordpress%2Ffeed", category: "Cyber News", tip: "Monitor daily breach disclosures, APT campaigns, and zero-day advisories." },
+      { id: "cyberscoop", name: "CyberScoop Public Sector & Threat News", url: "https://cyberscoop.com/", category: "Cyber News", tip: "Track federal advisories, ransomware task force updates, and critical infrastructure threats." },
+      { id: "cyberwire", name: "The CyberWire Daily Briefing", url: "https://thecyberwire.com/", category: "Cyber News", tip: "Concise daily executive and analyst briefings on emerging vulnerabilities and threat actors." },
+      { id: "threatconnect", name: "ThreatConnect CTI & Risk Blog", url: "https://threatconnect.com/", category: "Cyber News", tip: "Read intelligence-driven defense articles and Diamond Model intrusion analysis." },
+      { id: "kaspersky-main", name: "Kaspersky Security Solutions & Securelist", url: "https://www.kaspersky.com/", category: "Cyber News", tip: "Access deep technical APT research reports and endpoint threat telemetry." },
+      { id: "cvedetails", name: "CVE Details Vulnerability Database", url: "https://www.cvedetails.com/vulnerability-list/year-2024/vulnerabilities.html", category: "Cyber News", tip: "Filter vulnerabilities by vendor, product, CVSS score, and exploit availability." },
+
+      // --- 10. GENERAL / CORE OS & RECON ---
+      { id: "kali-platforms", name: "Kali Linux Platforms & Downloads", url: "https://www.kali.org/get-kali/#kali-platforms", category: "General / OS", tip: "Choose ARM, cloud, WSL2, or bare-metal Kali builds for security testing labs." },
+      { id: "nmap-techniques", name: "Nmap Port Scanning Techniques Manual", url: "https://nmap.org/book/man-port-scanning-techniques.html", category: "General / OS", tip: "Understand SYN (-sS), FIN, XMAS, and UDP scan packet signatures to spot recon in firewall logs." },
+      { id: "cisa-learning", name: "CISA Federal Cyber Learning Portal", url: "https://learning.cisa.gov/my/", category: "General / OS", tip: "Free ICS/SCADA, incident response, and cyber defense training courses from CISA." },
+      { id: "kali-guacamole", name: "Kali In The Browser (Apache Guacamole)", url: "https://www.kali.org/docs/general-use/guacamole-kali-in-browser/", category: "General / OS", tip: "Set up browser-based HTML5 remote access to your home lab attack/defense VMs." }
+    ];
+
+    /* ==========================================================================
+       3 INTERACTIVE SOC INCIDENT DRILL SCENARIOS
+       ========================================================================== */
+    const DRILL_SCENARIOS = {
+      phishing: {
+        title: "Scenario 01: Suspicious Phishing Email with Attachment",
+        alertSummary: "ALERT: Multiple finance users received an urgent 'Invoice_Overdue_2026.html' email claiming to come from a known vendor. SPF soft-failed (~all) and attachment contains obfuscated JS.",
+        mitre: "MITRE T1566.001 (Spearphishing Attachment) & T1059.007",
+        steps: [
+          {
+            step: "Step 1: Header & Auth Analysis",
+            guidance: "Extract full SMTP headers. Check Return-Path vs. From address, originating IP, and SPF/DKIM/DMARC alignment.",
+            toolIds: ["google-header", "azure-mha", "dmarcian-dmarc", "mxtoolbox"]
+          },
+          {
+            step: "Step 2: URL & Domain Extraction",
+            guidance: "Defang and extract all links from the email body. Check domain registration age (<30 days) and blocklist status.",
+            toolIds: ["url-extractor", "domaintools-whois", "urlscan", "phishtank"]
+          },
+          {
+            step: "Step 3: Safe Attachment Detonation",
+            guidance: "Never open attachments locally. Detonate the HTML/ZIP payload in an interactive sandbox to observe dropped files & C2.",
+            toolIds: ["phishtool", "anyrun-main", "hybrid-analysis"]
+          },
+          {
+            step: "Step 4: Threat Intel & Playbook Action",
+            guidance: "Pivot on discovered C2 domains/hashes in CTI feeds, purge emails from mailboxes, and follow the IR Phishing Playbook.",
+            toolIds: ["vt-home", "alienvault-otx", "ir-phishing-playbook", "sigmahq"]
+          }
+        ]
+      },
+      beaconing: {
+        title: "Scenario 02: Outbound Beaconing Alert from Endpoint",
+        alertSummary: "ALERT: EDR flagged workstation WS-FIN-042 making periodic HTTPS POST requests every 60 seconds with 5% jitter to an uncategorized external IP on port 8443.",
+        mitre: "MITRE T1071.001 (Web Protocols C2) & T1573 (Encrypted Channel)",
+        steps: [
+          {
+            step: "Step 1: IP Reputation & Noise Filter",
+            guidance: "Verify whether the destination IP is benign internet background noise (GreyNoise) or a known malicious C2 node.",
+            toolIds: ["greynoise", "talos-intel", "ipvoid", "ipinfo"]
+          },
+          {
+            step: "Step 2: Passive DNS & SSL Cert Pivot",
+            guidance: "Inspect domains resolving to the C2 IP, TLS certificate transparency logs, and open banners via Shodan.",
+            toolIds: ["threatminer", "crt-sh", "viewdns", "shodan"]
+          },
+          {
+            step: "Step 3: Process Hash & Sandbox Check",
+            guidance: "Grab the SHA256 hash of the originating process from EDR and check existing sandbox detonations or CTI pulses.",
+            toolIds: ["vt-search", "joesandbox-cloud", "threatfox", "pulsedive"]
+          },
+          {
+            step: "Step 4: MITRE ATT&CK & Containment",
+            guidance: "Isolate the host in EDR, map the C2 framework TTPs in ATT&CK Navigator, and hunt for lateral movement across peers.",
+            toolIds: ["mitre-attack", "attack-nav-main", "thedfirreport"]
+          }
+        ]
+      },
+      webserver: {
+        title: "Scenario 03: Compromised Web Server / Suspicious Binary",
+        alertSummary: "ALERT: Linux production web server (prod-web-02) spawned /bin/sh under www-data, executed an encoded PowerShell/Bash payload, and dropped an unsigned binary in /tmp.",
+        mitre: "MITRE T1190 (Exploit Public-Facing App) & T1059 (Command & Scripting)",
+        steps: [
+          {
+            step: "Step 1: Exploit & CVE Identification",
+            guidance: "Identify the exposed web service version and check NVD / Exploit-DB for recent RCE vulnerabilities.",
+            toolIds: ["cve-org", "nvd-nist", "exploit-db", "ubuntu-cves"]
+          },
+          {
+            step: "Step 2: Living-off-the-Land & Binary Check",
+            guidance: "Check if native Unix binaries (GTFOBins) or DLL hijacks (HijackLibs) were leveraged for privilege escalation.",
+            toolIds: ["gtfobins", "hijacklibs", "burpsuite"]
+          },
+          {
+            step: "Step 3: Payload Deobfuscation",
+            guidance: "Paste captured Base64, hex, or URL-encoded web shell commands into CyberChef to uncover C2 URLs and credentials.",
+            toolIds: ["cyberchef", "regexr", "crackstation"]
+          },
+          {
+            step: "Step 4: Detection Rules & Documentation",
+            guidance: "Write a Sigma rule to detect child shells spawned by web daemons and document the incident timeline.",
+            toolIds: ["sigmahq", "ossocdocs", "remnux-org"]
+          }
+        ]
+      }
+    };
+
+    /* ==========================================================================
+       YOUTUBE BLUE TEAM CHANNELS & SOC FRAMEWORKS (Study Tracker Data)
+       ========================================================================== */
+    const YOUTUBE_CHANNELS = [
+      { id: "yt-13cubed", name: "13Cubed", url: "https://www.youtube.com/@13Cubed", desc: "Windows/Linux DFIR, memory forensics, and event log deep dives." },
+      { id: "yt-johnhammond", name: "John Hammond", url: "https://www.youtube.com/@_JohnHammond", desc: "Malware analysis, CyberChef deobfuscation, and CTF walkthroughs." },
+      { id: "yt-mydfir", name: "MyDFIR", url: "https://www.youtube.com/@MyDFIR", desc: "Practical SOC analyst home labs, SIEM triage, and phishing investigations." },
+      { id: "yt-messer", name: "Professor Messer", url: "https://www.youtube.com/@professormesser", desc: "Security+ core networking, cryptography, and threat fundamentals." },
+      { id: "yt-networkchuck", name: "NetworkChuck", url: "https://www.youtube.com/@NetworkChuck", desc: "Hands-on Linux, Wireshark, Nmap, and home lab virtualization." }
+    ];
+
+    const SOC_FRAMEWORKS = [
+      { id: "fw-mitre", name: "MITRE ATT&CK® Matrix", desc: "Mapping alert telemetry to adversary Tactics, Techniques & Procedures." },
+      { id: "fw-killchain", name: "Lockheed Martin Cyber Kill Chain", desc: "7-phase intrusion model from Reconnaissance to Actions on Objectives." },
+      { id: "fw-nist", name: "NIST CSF 2.0 & SP 800-61 IR", desc: "Standardized Incident Handling lifecycle: Prep, Detect, Contain, Recover." }
+    ];
+
+    /* ==========================================================================
+       APPLICATION STATE & LOCALSTORAGE PERSISTENCE
+       ========================================================================== */
+    const STORAGE_KEYS = {
+      practicedTools: "soc_cmd_practiced_tools_v1",
+      studyItems: "soc_cmd_study_items_v1",
+      analystNotes: "soc_cmd_analyst_notes_v1"
+    };
+
+    let state = {
+      searchQuery: "",
+      selectedCategory: "All",
+      activeScenario: "phishing",
+      drillModeActive: true,
+      filterDrillOnly: false,
+      filterPracticedOnly: false,
+      practicedTools: new Set(JSON.parse(localStorage.getItem(STORAGE_KEYS.practicedTools) || "[]")),
+      completedStudy: new Set(JSON.parse(localStorage.getItem(STORAGE_KEYS.studyItems) || "[]")),
+      notes: localStorage.getItem(STORAGE_KEYS.analystNotes) || ""
+    };
+
+    /* ==========================================================================
+       HELPER FUNCTIONS
+       ========================================================================== */
+    function showToast(message) {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      toast.className = "toast";
+      toast.innerHTML = `
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-emerald)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transition = "opacity 0.25s ease";
+        setTimeout(() => toast.remove(), 260);
+      }, 2400);
+    }
+
+    function savePracticedTools() {
+      localStorage.setItem(STORAGE_KEYS.practicedTools, JSON.stringify([...state.practicedTools]));
+    }
+
+    function saveStudyItems() {
+      localStorage.setItem(STORAGE_KEYS.studyItems, JSON.stringify([...state.completedStudy]));
+    }
+
+    function getCategoryClass(category) {
+      return "cat-" + category.replace(/[^a-zA-Z0-9]+/g, "-");
+    }
+
+    function getDomainFromUrl(url) {
+      try {
+        return new URL(url).hostname;
+      } catch (e) {
+        return url;
+      }
+    }
+
+    // Build map of toolId -> Step label for the active drill scenario
+    function getActiveDrillToolMap() {
+      const map = new Map();
+      if (!state.drillModeActive) return map;
+      const scenario = DRILL_SCENARIOS[state.activeScenario];
+      if (!scenario) return map;
+      scenario.steps.forEach((s, idx) => {
+        s.toolIds.forEach(tid => {
+          if (!map.has(tid)) {
+            map.set(tid, `Drill Step ${idx + 1}`);
+          }
+        });
+      });
+      return map;
+    }
+
+    /* ==========================================================================
+       RENDER FUNCTIONS
+       ========================================================================== */
+    function renderKPIs() {
+      document.getElementById("kpiTotalTools").textContent = SOC_TOOLS.length;
+      document.getElementById("kpiRawTools").textContent = `Deduplicated from ${RAW_BOOKMARK_COUNT} raw bookmarks`;
+
+      const practicedCount = state.practicedTools.size;
+      const pct = Math.round((practicedCount / SOC_TOOLS.length) * 100);
+      document.getElementById("kpiPracticedCount").textContent = `${pct}%`;
+      document.getElementById("kpiPracticedSub").textContent = `${practicedCount} of ${SOC_TOOLS.length} tools practiced`;
+
+      // Update sidebar combined mastery bar
+      const totalMilestones = SOC_TOOLS.length + YOUTUBE_CHANNELS.length + SOC_FRAMEWORKS.length;
+      const completedMilestones = practicedCount + state.completedStudy.size;
+      const overallPct = Math.round((completedMilestones / totalMilestones) * 100);
+      document.getElementById("overallProgressPct").textContent = `${overallPct}%`;
+      document.getElementById("overallProgressBar").style.width = `${overallPct}%`;
+    }
+
+    function renderDrillPanel() {
+      const panel = document.getElementById("drillPanel");
+      const toggleBtn = document.getElementById("toggleDrillBtn");
+
+      if (state.drillModeActive) {
+        panel.classList.remove("collapsed");
+        toggleBtn.classList.add("active");
+        toggleBtn.innerHTML = `
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          Incident Drill Mode: ON
+        `;
+      } else {
+        panel.classList.add("collapsed");
+        toggleBtn.classList.remove("active");
+        toggleBtn.innerHTML = `
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          Incident Drill Mode: OFF
+        `;
+      }
+
+      document.querySelectorAll(".scenario-tab").forEach(tab => {
+        tab.classList.toggle("active", tab.dataset.scenario === state.activeScenario);
+      });
+
+      const scenario = DRILL_SCENARIOS[state.activeScenario];
+      const toolLookup = new Map(SOC_TOOLS.map(t => [t.id, t]));
+
+      const stepsHtml = scenario.steps.map((stepObj, idx) => {
+        const chipsHtml = stepObj.toolIds.map(tid => {
+          const tool = toolLookup.get(tid);
+          if (!tool) return "";
+          return `
+            <a href="${tool.url}" target="_blank" rel="noopener noreferrer" class="step-tool-chip" title="Open ${tool.name}">
+              ${tool.name.split(" ")[0]}
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            </a>
+          `;
+        }).join("");
+
+        return `
+          <div class="step-card">
+            <div>
+              <div class="step-num">Phase 0${idx + 1}</div>
+              <div class="step-title">${stepObj.step}</div>
+              <p class="step-guidance" style="margin-top:0.35rem;">${stepObj.guidance}</p>
+            </div>
+            <div>
+              <div style="font-size:0.68rem; font-family:var(--font-mono); color:var(--text-muted); text-transform:uppercase;">Recommended Tools:</div>
+              <div class="step-tools-list">${chipsHtml}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("drillBody").innerHTML = `
+        <div class="scenario-brief">
+          <div>
+            <div style="font-weight:700; font-size:0.95rem; color:var(--text-primary);">${scenario.title}</div>
+            <div style="font-size:0.83rem; color:var(--text-secondary); margin-top:0.2rem;">${scenario.alertSummary}</div>
+          </div>
+          <span class="mitre-pill">${scenario.mitre}</span>
+        </div>
+        <div class="steps-grid">${stepsHtml}</div>
+      `;
+    }
+
+    function renderCategoryPills() {
+      const categories = [
+        "All",
+        "Threat Intel",
+        "Malware",
+        "IP Reputation",
+        "Website Analysis",
+        "Online Sandbox",
+        "Resources",
+        "Phishing",
+        "Cyber Tools",
+        "Cyber News",
+        "General / OS"
+      ];
+
+      const counts = { All: SOC_TOOLS.length };
+      SOC_TOOLS.forEach(t => {
+        counts[t.category] = (counts[t.category] || 0) + 1;
+      });
+
+      const container = document.getElementById("categoryPills");
+      container.innerHTML = categories.map(cat => `
+        <button
+          type="button"
+          class="cat-pill ${state.selectedCategory === cat ? "active" : ""}"
+          data-category="${cat}"
+        >
+          <span>${cat}</span>
+          <span class="cat-count">(${counts[cat] || 0})</span>
+        </button>
+      `).join("");
+
+      container.querySelectorAll(".cat-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.selectedCategory = btn.dataset.category;
+          renderCategoryPills();
+          renderToolsGrid();
+        });
+      });
+    }
+
+    function getFilteredTools() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const drillMap = getActiveDrillToolMap();
+
+      return SOC_TOOLS.filter(tool => {
+        if (state.selectedCategory !== "All" && tool.category !== state.selectedCategory) {
+          return false;
+        }
+        if (state.filterDrillOnly && !drillMap.has(tool.id)) {
+          return false;
+        }
+        if (state.filterPracticedOnly && !state.practicedTools.has(tool.id)) {
+          return false;
+        }
+        if (q) {
+          const haystack = `${tool.name} ${tool.url} ${tool.category} ${tool.tip}`.toLowerCase();
+          return haystack.includes(q);
+        }
+        return true;
+      });
+    }
+
+    function renderToolsGrid() {
+      const grid = document.getElementById("toolsGrid");
+      const filtered = getFilteredTools();
+      const drillMap = getActiveDrillToolMap();
+
+      // Sort drill-highlighted tools to the top when Drill Mode is active
+      const sorted = [...filtered].sort((a, b) => {
+        const aDrill = drillMap.has(a.id) ? 1 : 0;
+        const bDrill = drillMap.has(b.id) ? 1 : 0;
+        return bDrill - aDrill;
+      });
+
+      document.getElementById("resultsCountText").textContent =
+        `Showing ${sorted.length} of ${SOC_TOOLS.length} curated SOC tools` +
+        (state.selectedCategory !== "All" ? ` in [${state.selectedCategory}]` : "");
+
+      if (sorted.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            <p style="font-weight:700; font-size:1rem; color:var(--text-primary); margin-bottom:0.35rem;">No SOC tools match your active filter criteria</p>
+            <p style="font-size:0.85rem;">Try clearing your search query, switching to "All" categories, or toggling off "Drill Tools Only".</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = sorted.map(tool => {
+        const isPracticed = state.practicedTools.has(tool.id);
+        const drillStep = drillMap.get(tool.id);
+        const domain = getDomainFromUrl(tool.url);
+
+        return `
+          <article class="tool-card ${drillStep ? "drill-highlight" : ""} ${isPracticed ? "practiced" : ""}">
+            ${drillStep ? `<span class="drill-step-tag">${drillStep}</span>` : ""}
+            <div>
+              <div class="tool-top">
+                <span class="cat-badge ${getCategoryClass(tool.category)}">${tool.category}</span>
+                ${tool.duplicateCount ? `<span class="dup-tag" title="Deduplicated from ${tool.duplicateCount} bookmark entries">×${tool.duplicateCount} merged</span>` : ""}
+              </div>
+              <h3 class="tool-name">${tool.name}</h3>
+              <div class="tool-domain" title="${tool.url}">${domain}</div>
+            </div>
+
+            <div class="analyst-tip">
+              <strong>Tier-1 Triage Use-Case</strong>
+              ${tool.tip}
+            </div>
+
+            <div class="tool-footer">
+              <label class="practice-label ${isPracticed ? "checked" : ""}">
+                <input
+                  type="checkbox"
+                  data-tool-id="${tool.id}"
+                  ${isPracticed ? "checked" : ""}
+                />
+                <span>${isPracticed ? "Practiced" : "Mark Practiced"}</span>
+              </label>
+
+              <a href="${tool.url}" target="_blank" rel="noopener noreferrer" class="launch-btn">
+                Launch Tool
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              </a>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      // Attach checkbox listeners
+      grid.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        cb.addEventListener("change", (e) => {
+          const id = e.target.dataset.toolId;
+          if (e.target.checked) {
+            state.practicedTools.add(id);
+            showToast("Tool marked as practiced in local progress!");
+          } else {
+            state.practicedTools.delete(id);
+          }
+          savePracticedTools();
+          renderKPIs();
+          renderToolsGrid();
+        });
+      });
+    }
+
+    function renderStudySidebar() {
+      const ytContainer = document.getElementById("youtubeStudyList");
+      ytContainer.innerHTML = YOUTUBE_CHANNELS.map(ch => {
+        const checked = state.completedStudy.has(ch.id);
+        return `
+          <div class="study-item">
+            <input type="checkbox" data-study-id="${ch.id}" ${checked ? "checked" : ""} aria-label="Mark ${ch.name} studied" />
+            <div class="study-info">
+              <div class="study-name">
+                <a href="${ch.url}" target="_blank" rel="noopener noreferrer" style="color:var(--accent-cyan); text-decoration:underline;">${ch.name}</a>
+                <span style="font-family:var(--font-mono); font-size:0.66rem; color:var(--text-muted);">YouTube</span>
+              </div>
+              <div class="study-desc">${ch.desc}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const fwContainer = document.getElementById("frameworkStudyList");
+      fwContainer.innerHTML = SOC_FRAMEWORKS.map(fw => {
+        const checked = state.completedStudy.has(fw.id);
+        return `
+          <div class="study-item">
+            <input type="checkbox" data-study-id="${fw.id}" ${checked ? "checked" : ""} aria-label="Mark ${fw.name} mastered" />
+            <div class="study-info">
+              <div class="study-name">${fw.name}</div>
+              <div class="study-desc">${fw.desc}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.querySelectorAll('input[data-study-id]').forEach(cb => {
+        cb.addEventListener("change", (e) => {
+          const id = e.target.dataset.studyId;
+          if (e.target.checked) {
+            state.completedStudy.add(id);
+            showToast("Study milestone updated!");
+          } else {
+            state.completedStudy.delete(id);
+          }
+          saveStudyItems();
+          renderKPIs();
+        });
+      });
+
+      const notesEl = document.getElementById("analystNotes");
+      notesEl.value = state.notes;
+    }
+
+    /* ==========================================================================
+       EVENT LISTENERS & INITIALIZATION
+       ========================================================================== */
+    function initEvents() {
+      // Search input
+      document.getElementById("searchInput").addEventListener("input", (e) => {
+        state.searchQuery = e.target.value;
+        renderToolsGrid();
+      });
+
+      // Incident Drill Mode toggle
+      document.getElementById("toggleDrillBtn").addEventListener("click", () => {
+        state.drillModeActive = !state.drillModeActive;
+        renderDrillPanel();
+        renderToolsGrid();
+      });
+
+      // Scenario selector tabs
+      document.querySelectorAll(".scenario-tab").forEach(tab => {
+        tab.addEventListener("click", () => {
+          state.activeScenario = tab.dataset.scenario;
+          if (!state.drillModeActive) state.drillModeActive = true;
+          renderDrillPanel();
+          renderToolsGrid();
+        });
+      });
+
+      // Filter: Drill Tools Only
+      const drillOnlyBtn = document.getElementById("filterDrillOnlyBtn");
+      drillOnlyBtn.addEventListener("click", () => {
+        state.filterDrillOnly = !state.filterDrillOnly;
+        drillOnlyBtn.classList.toggle("active", state.filterDrillOnly);
+        renderToolsGrid();
+      });
+
+      // Filter: Practiced Only
+      const practicedOnlyBtn = document.getElementById("filterPracticedBtn");
+      practicedOnlyBtn.addEventListener("click", () => {
+        state.filterPracticedOnly = !state.filterPracticedOnly;
+        practicedOnlyBtn.classList.toggle("active", state.filterPracticedOnly);
+        renderToolsGrid();
+      });
+
+      // Export Filtered JSON
+      document.getElementById("exportJsonBtn").addEventListener("click", () => {
+        const filtered = getFilteredTools();
+        const payload = {
+          exportedAt: new Date().toISOString(),
+          categoryFilter: state.selectedCategory,
+          activeDrill: state.activeScenario,
+          totalExported: filtered.length,
+          tools: filtered
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `soc-triage-tools-${state.selectedCategory.toLowerCase().replace(/[^a-z0-9]/g, "-")}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast(`Exported ${filtered.length} SOC tools to JSON.`);
+      });
+
+      // Analyst Notes auto-save & copy/clear
+      const notesEl = document.getElementById("analystNotes");
+      notesEl.addEventListener("input", (e) => {
+        state.notes = e.target.value;
+        localStorage.setItem(STORAGE_KEYS.analystNotes, state.notes);
+      });
+
+      document.getElementById("copyNotesBtn").addEventListener("click", () => {
+        notesEl.select();
+        document.execCommand("copy");
+        showToast("Analyst triage notes copied to clipboard!");
+      });
+
+      document.getElementById("clearNotesBtn").addEventListener("click", () => {
+        notesEl.value = "";
+        state.notes = "";
+        localStorage.removeItem(STORAGE_KEYS.analystNotes);
+        showToast("Analyst scratchpad cleared.");
+      });
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      initEvents();
+      renderKPIs();
+      renderDrillPanel();
+      renderCategoryPills();
+      renderToolsGrid();
+      renderStudySidebar();
+    });
+  </script>
+</body>
+</html>
